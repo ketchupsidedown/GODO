@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ともに — 共有スペース</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@300;400;700&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0e17;
+    --surface: #1a1825;
+    --surface2: #221f33;
+    --accent: #ff8906;
+    --accent2: #f25f4c;
+    --accent3: #e53170;
+    --teal: #0fccce;
+    --text: #fffffe;
+    --text-dim: #a7a9be;
+    --border: rgba(255,255,255,0.08);
+    --glass: rgba(255,255,255,0.04);
+    --shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(ellipse at 20% 20%, rgba(255,137,6,0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(14,204,206,0.05) 0%, transparent 50%),
+                radial-gradient(ellipse at 60% 10%, rgba(226,49,112,0.04) 0%, transparent 40%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(15,14,23,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.6rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .room-id-area {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .room-label {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .room-id-display {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.4rem 0.8rem;
+    font-size: 0.85rem;
+    color: var(--teal);
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: monospace;
+  }
+
+  .room-id-display:hover { border-color: var(--teal); }
+
+  .btn-share {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 8px;
+    padding: 0.5rem 1.2rem;
+    color: white;
+    font-family: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 700;
+  }
+
+  .btn-share:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(255,137,6,0.3); }
+
+  /* ===== ROOM ENTRY ===== */
+  #room-entry {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .entry-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3rem;
+    width: min(480px, 90vw);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .entry-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3));
+  }
+
+  .entry-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    font-style: italic;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .entry-sub {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    margin-bottom: 2rem;
+    line-height: 1.6;
+  }
+
+  .entry-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.8rem 1rem;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 1rem;
+    margin-bottom: 1rem;
+    transition: border-color 0.2s;
+  }
+
+  .entry-input:focus { outline: none; border-color: var(--accent); }
+  .entry-input::placeholder { color: var(--text-dim); }
+
+  .entry-divider {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 1.5rem 0;
+    color: var(--text-dim);
+    font-size: 0.8rem;
+  }
+
+  .entry-divider::before, .entry-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .btn-primary {
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 10px;
+    padding: 0.9rem;
+    color: white;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 0.75rem;
+  }
+
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,137,6,0.3); }
+
+  .btn-secondary {
+    width: 100%;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.9rem;
+    color: var(--text-dim);
+    font-family: inherit;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-secondary:hover { border-color: var(--teal); color: var(--teal); }
+
+  /* ===== MAIN LAYOUT ===== */
+  #app { position: relative; z-index: 1; }
+
+  .nav-tabs {
+    display: flex;
+    gap: 0.5rem;
+    padding: 1.5rem 2rem 0;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+
+  .tab {
+    padding: 0.6rem 1.4rem;
+    border: 1px solid transparent;
+    border-bottom: none;
+    border-radius: 10px 10px 0 0;
+    background: transparent;
+    color: var(--text-dim);
+    font-family: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .tab:hover { color: var(--text); background: var(--glass); }
+
+  .tab.active {
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--accent);
+    border-bottom-color: var(--surface);
+    position: relative;
+    bottom: -1px;
+  }
+
+  .tab-icon { font-size: 1rem; }
+
+  .content-area {
+    padding: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; animation: fadeIn 0.3s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== CALENDAR ===== */
+  .calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+  }
+
+  .cal-nav {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--text-dim);
+    font-size: 1.1rem;
+    transition: all 0.2s;
+  }
+
+  .cal-nav:hover { border-color: var(--accent); color: var(--accent); }
+
+  .cal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-style: italic;
+  }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+
+  .cal-day-header {
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    padding: 0.5rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .cal-cell {
+    aspect-ratio: 1;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 0.9rem;
+    position: relative;
+    min-height: 52px;
+  }
+
+  .cal-cell:hover { background: var(--glass); border-color: var(--border); }
+
+  .cal-cell.other-month { color: rgba(167,169,190,0.3); }
+
+  .cal-cell.today {
+    background: rgba(255,137,6,0.12);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .cal-cell.has-event::after {
+    content: '';
+    position: absolute;
+    bottom: 4px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--teal);
+  }
+
+  .cal-cell.selected {
+    background: rgba(14,204,206,0.12);
+    border-color: var(--teal);
+  }
+
+  .event-form {
+    margin-top: 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+  }
+
+  .form-title {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: var(--teal);
+  }
+
+  .form-row {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .form-input {
+    flex: 1;
+    min-width: 150px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.7rem 0.9rem;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.9rem;
+    transition: border-color 0.2s;
+  }
+
+  .form-input:focus { outline: none; border-color: var(--teal); }
+  .form-input::placeholder { color: var(--text-dim); }
+
+  .btn-add {
+    background: var(--teal);
+    border: none;
+    border-radius: 8px;
+    padding: 0.7rem 1.5rem;
+    color: var(--bg);
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-add:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(14,204,206,0.3); }
+
+  .events-list {
+    margin-top: 1.5rem;
+  }
+
+  .event-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--teal);
+    border-radius: 0 8px 8px 0;
+    padding: 0.8rem 1rem;
+    margin-bottom: 0.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    animation: slideIn 0.2s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .event-info { flex: 1; }
+  .event-name { font-weight: 700; font-size: 0.95rem; }
+  .event-meta { color: var(--text-dim); font-size: 0.8rem; margin-top: 0.2rem; }
+
+  .btn-delete {
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 1.1rem;
+    padding: 0.3rem 0.5rem;
+    border-radius: 6px;
+    transition: all 0.2s;
+  }
+
+  .btn-delete:hover { color: var(--accent2); background: rgba(242,95,76,0.1); }
+
+  /* ===== TODO ===== */
+  .todo-add-area {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.2rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .todo-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    transition: all 0.2s;
+    animation: slideIn 0.2s ease;
+  }
+
+  .todo-item:hover { border-color: rgba(255,137,6,0.3); }
+  .todo-item.done { opacity: 0.5; }
+
+  .todo-checkbox {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+
+  .todo-item.done .todo-checkbox {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .todo-item.done .todo-text { text-decoration: line-through; }
+
+  .todo-text { flex: 1; font-size: 0.95rem; }
+
+  .todo-tag {
+    font-size: 0.7rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 20px;
+    background: rgba(14,204,206,0.15);
+    color: var(--teal);
+    border: 1px solid rgba(14,204,206,0.3);
+  }
+
+  .todo-tag.urgent { background: rgba(226,49,112,0.15); color: var(--accent3); border-color: rgba(226,49,112,0.3); }
+  .todo-tag.normal { background: rgba(255,137,6,0.15); color: var(--accent); border-color: rgba(255,137,6,0.3); }
+
+  .todo-author { font-size: 0.75rem; color: var(--text-dim); }
+
+  /* ===== NOTES ===== */
+  .note-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 1rem;
+    overflow: hidden;
+    transition: border-color 0.2s;
+    animation: slideIn 0.2s ease;
+  }
+
+  .note-card:hover { border-color: rgba(255,137,6,0.2); }
+
+  .note-header {
+    display: flex;
+    align-items: center;
+    padding: 1rem 1.2rem;
+    cursor: pointer;
+    user-select: none;
+    gap: 0.75rem;
+  }
+
+  .note-arrow {
+    color: var(--text-dim);
+    transition: transform 0.25s;
+    font-size: 0.8rem;
+  }
+
+  .note-card.open .note-arrow { transform: rotate(90deg); }
+
+  .note-title-area { flex: 1; }
+  .note-card-title { font-weight: 700; font-size: 0.95rem; }
+  .note-card-meta { font-size: 0.75rem; color: var(--text-dim); margin-top: 0.2rem; }
+
+  .note-body {
+    display: none;
+    padding: 0 1.2rem 1.2rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .note-card.open .note-body { display: block; }
+
+  .note-content {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.8rem;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.9rem;
+    resize: vertical;
+    min-height: 100px;
+    line-height: 1.6;
+    margin-top: 0.8rem;
+    transition: border-color 0.2s;
+  }
+
+  .note-content:focus { outline: none; border-color: var(--accent); }
+
+  .note-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.8rem;
+    justify-content: flex-end;
+  }
+
+  .btn-save {
+    background: rgba(255,137,6,0.15);
+    border: 1px solid var(--accent);
+    border-radius: 7px;
+    padding: 0.5rem 1rem;
+    color: var(--accent);
+    font-family: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-save:hover { background: var(--accent); color: var(--bg); }
+
+  .note-add-area {
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+    padding: 1.2rem;
+    margin-bottom: 1rem;
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  /* ===== SURVEY ===== */
+  .survey-tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .survey-tab {
+    padding: 0.5rem 1.2rem;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: transparent;
+    color: var(--text-dim);
+    font-family: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .survey-tab.active {
+    background: rgba(226,49,112,0.15);
+    border-color: var(--accent3);
+    color: var(--accent3);
+  }
+
+  .survey-create {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .question-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .q-number {
+    background: var(--accent3);
+    color: white;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+
+  .q-body { flex: 1; }
+  .q-text { font-weight: 700; margin-bottom: 0.5rem; font-size: 0.95rem; }
+  .q-type { font-size: 0.75rem; color: var(--accent3); margin-bottom: 0.5rem; }
+
+  .option-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.4rem;
+    font-size: 0.9rem;
+  }
+
+  .radio-fake {
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .checkbox-fake {
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--border);
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  .survey-vote-area {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+  }
+
+  .vote-q {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .vote-q:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .vote-q-text { font-weight: 700; margin-bottom: 0.75rem; }
+
+  .vote-option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 8px;
+    transition: background 0.15s;
+  }
+
+  .vote-option:hover { background: var(--glass); }
+
+  .vote-option input { accent-color: var(--accent3); }
+
+  /* ===== Results ===== */
+  .result-bar-wrap {
+    margin-bottom: 0.75rem;
+  }
+
+  .result-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    margin-bottom: 0.3rem;
+    color: var(--text-dim);
+  }
+
+  .result-bar-bg {
+    height: 8px;
+    background: var(--surface2);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .result-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent3), var(--accent));
+    border-radius: 4px;
+    transition: width 0.5s ease;
+  }
+
+  /* ===== SECTION HEADERS ===== */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-style: italic;
+  }
+
+  /* ===== ONLINE INDICATOR ===== */
+  .online-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+  }
+
+  .online-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #4ade80;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.8rem 1.2rem;
+    font-size: 0.9rem;
+    z-index: 300;
+    animation: toastIn 0.3s ease;
+    box-shadow: var(--shadow);
+    max-width: 320px;
+  }
+
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 150;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    width: min(420px, 90vw);
+    position: relative;
+  }
+
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-style: italic;
+    margin-bottom: 1rem;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+
+  .modal-close:hover { color: var(--text); }
+
+  .share-url {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    font-size: 0.85rem;
+    color: var(--teal);
+    word-break: break-all;
+    line-height: 1.5;
+    margin-bottom: 1rem;
+    font-family: monospace;
+  }
+
+  /* ===== EMPTY STATE ===== */
+  .empty {
+    text-align: center;
+    padding: 3rem;
+    color: var(--text-dim);
+    font-size: 0.9rem;
+  }
+
+  .empty-icon { font-size: 2.5rem; margin-bottom: 0.75rem; opacity: 0.5; }
+
+  /* ===== SURVEY BUILDER ===== */
+  .builder-q-row {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+    position: relative;
+  }
+
+  .builder-q-top { display: flex; gap: 0.75rem; margin-bottom: 0.75rem; flex-wrap: wrap; }
+  
+  .builder-options { margin-top: 0.5rem; }
+  
+  .builder-option-row {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.4rem;
+    align-items: center;
+  }
+
+  .builder-option-input {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.4rem 0.7rem;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.85rem;
+  }
+
+  .builder-option-input:focus { outline: none; border-color: var(--accent3); }
+
+  .btn-remove-opt {
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 0.2rem;
+    transition: color 0.2s;
+  }
+
+  .btn-remove-opt:hover { color: var(--accent2); }
+
+  .btn-add-opt {
+    background: transparent;
+    border: 1px dashed var(--border);
+    border-radius: 6px;
+    padding: 0.35rem 0.8rem;
+    color: var(--text-dim);
+    font-family: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 0.3rem;
+  }
+
+  .btn-add-opt:hover { border-color: var(--accent3); color: var(--accent3); }
+
+  .select-input {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.7rem 0.9rem;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+
+  .select-input:focus { outline: none; border-color: var(--accent3); }
+  .select-input option { background: var(--surface2); }
+
+  @media (max-width: 600px) {
+    .content-area { padding: 1rem; }
+    .nav-tabs { padding: 1rem 1rem 0; }
+    header { padding: 0 1rem; }
+    .room-label { display: none; }
+    .entry-card { padding: 2rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ROOM ENTRY -->
+<div id="room-entry">
+  <div class="entry-card">
+    <div class="entry-title">ともに</div>
+    <div class="entry-sub">友人と共有できるオンラインスペース<br>カレンダー・TODO・メモ・アンケート</div>
+
+    <input type="text" class="entry-input" id="username-input" placeholder="あなたの名前を入力..." maxlength="20">
+
+    <button class="btn-primary" onclick="createRoom()">✦ 新しいルームを作成</button>
+    <div class="entry-divider">または</div>
+    <input type="text" class="entry-input" id="join-room-input" placeholder="ルームIDを入力して参加..." maxlength="8" style="text-transform:uppercase;font-family:monospace;">
+    <button class="btn-secondary" onclick="joinRoom()">→ ルームに参加</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" style="display:none;">
+  <header>
+    <div class="logo">ともに</div>
+    <div class="room-id-area">
+      <span class="room-label">ルームID</span>
+      <span class="room-id-display" id="room-id-display" onclick="openShareModal()" title="クリックでコピー">----</span>
+      <button class="btn-share" onclick="openShareModal()">🔗 共有</button>
+    </div>
+    <div class="online-badge">
+      <div class="online-dot"></div>
+      <span id="online-count">1人オンライン</span>
+    </div>
+  </header>
+
+  <nav class="nav-tabs">
+    <button class="tab active" onclick="switchTab('calendar', this)"><span class="tab-icon">📅</span>カレンダー</button>
+    <button class="tab" onclick="switchTab('todo', this)"><span class="tab-icon">✅</span>TODO</button>
+    <button class="tab" onclick="switchTab('notes', this)"><span class="tab-icon">📝</span>メモ帳</button>
+    <button class="tab" onclick="switchTab('survey', this)"><span class="tab-icon">📊</span>アンケート</button>
+  </nav>
+
+  <div class="content-area">
+
+    <!-- CALENDAR PANEL -->
+    <div id="panel-calendar" class="panel active">
+      <div class="calendar-header">
+        <button class="cal-nav" onclick="changeMonth(-1)">‹</button>
+        <div class="cal-title" id="cal-title"></div>
+        <button class="cal-nav" onclick="changeMonth(1)">›</button>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+
+      <div class="event-form" id="event-form" style="display:none;">
+        <div class="form-title">📅 <span id="event-form-date"></span> にイベントを追加</div>
+        <div class="form-row">
+          <input type="text" class="form-input" id="event-name" placeholder="イベント名..." maxlength="40">
+          <input type="time" class="form-input" id="event-time" style="max-width:130px;">
+          <button class="btn-add" onclick="addEvent()">追加</button>
+        </div>
+      </div>
+
+      <div class="events-list" id="events-list"></div>
+    </div>
+
+    <!-- TODO PANEL -->
+    <div id="panel-todo" class="panel">
+      <div class="section-header">
+        <div class="section-title">TODO リスト</div>
+      </div>
+      <div class="todo-add-area">
+        <input type="text" class="form-input" id="todo-text" placeholder="新しいタスクを入力..." maxlength="80" style="flex:2;">
+        <select class="select-input" id="todo-priority">
+          <option value="normal">通常</option>
+          <option value="urgent">緊急</option>
+          <option value="low">低</option>
+        </select>
+        <button class="btn-add" onclick="addTodo()">追加</button>
+      </div>
+      <div id="todo-list">
+        <div class="empty"><div class="empty-icon">✅</div>タスクがありません。追加してみましょう！</div>
+      </div>
+    </div>
+
+    <!-- NOTES PANEL -->
+    <div id="panel-notes" class="panel">
+      <div class="section-header">
+        <div class="section-title">メモ帳</div>
+      </div>
+      <div class="note-add-area">
+        <input type="text" class="form-input" id="note-title-input" placeholder="新しいメモのタイトル..." maxlength="50" style="flex:1;">
+        <button class="btn-add" onclick="addNote()">＋ 新規メモ</button>
+      </div>
+      <div id="notes-list">
+        <div class="empty"><div class="empty-icon">📝</div>メモがありません。追加してみましょう！</div>
+      </div>
+    </div>
+
+    <!-- SURVEY PANEL -->
+    <div id="panel-survey" class="panel">
+      <div class="section-header">
+        <div class="section-title">アンケート</div>
+      </div>
+
+      <div class="survey-tabs">
+        <button class="survey-tab active" onclick="switchSurveyTab('vote', this)">📊 回答する</button>
+        <button class="survey-tab" onclick="switchSurveyTab('create', this)">✦ 作成する</button>
+        <button class="survey-tab" onclick="switchSurveyTab('results', this)">📈 結果</button>
+      </div>
+
+      <!-- Vote -->
+      <div id="survey-vote" class="survey-vote-area">
+        <div class="empty" id="survey-empty"><div class="empty-icon">📊</div>アンケートがありません。「作成する」タブで作りましょう！</div>
+        <div id="survey-questions-list"></div>
+        <div id="survey-submit-area" style="display:none;margin-top:1.5rem;">
+          <button class="btn-primary" style="max-width:200px;" onclick="submitVote()">回答を送信</button>
+        </div>
+      </div>
+
+      <!-- Create -->
+      <div id="survey-create" style="display:none;">
+        <div class="survey-create">
+          <div class="form-row" style="margin-bottom:1rem;">
+            <input type="text" class="form-input" id="survey-title-input" placeholder="アンケートのタイトル..." maxlength="60" style="flex:1;">
+          </div>
+          <div id="builder-questions"></div>
+          <button class="btn-secondary" style="margin-bottom:1rem;" onclick="addBuilderQuestion()">＋ 質問を追加</button>
+          <br>
+          <button class="btn-primary" style="max-width:200px;" onclick="publishSurvey()">✦ 公開する</button>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div id="survey-results" style="display:none;">
+        <div class="survey-vote-area" id="results-content">
+          <div class="empty"><div class="empty-icon">📈</div>まだ回答がありません。</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SHARE MODAL -->
+<div id="share-modal" class="modal-overlay" style="display:none;" onclick="if(event.target===this)closeShareModal()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeShareModal()">✕</button>
+    <div class="modal-title">🔗 ルームを共有</div>
+    <p style="color:var(--text-dim);font-size:0.85rem;margin-bottom:1rem;">このURLを友人に送って、同じスペースで作業しましょう。</p>
+    <div class="share-url" id="share-url-display"></div>
+    <button class="btn-primary" onclick="copyShareUrl()">📋 URLをコピー</button>
+    <div style="margin-top:1rem;font-size:0.8rem;color:var(--text-dim);">ルームID: <span id="modal-room-id" style="font-family:monospace;color:var(--teal);"></span></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+let currentUser = '';
+let roomId = '';
+let calYear, calMonth, selectedDate = null;
+let events = {};      // { 'YYYY-MM-DD': [{name, time, author, id}] }
+let todos = [];       // [{id, text, priority, done, author, ts}]
+let notes = [];       // [{id, title, content, author, ts}]
+let surveys = [];     // [{id, title, questions:[{text, type, options}], votes:[{author, answers}]}]
+let activeSurveyId = null;
+let syncTimer = null;
+
+// ============================================================
+// STORAGE (localStorage per room)
+// ============================================================
+function storageKey(k) { return `tomoni_${roomId}_${k}`; }
+
+function saveData() {
+  try {
+    localStorage.setItem(storageKey('events'), JSON.stringify(events));
+    localStorage.setItem(storageKey('todos'), JSON.stringify(todos));
+    localStorage.setItem(storageKey('notes'), JSON.stringify(notes));
+    localStorage.setItem(storageKey('surveys'), JSON.stringify(surveys));
+    localStorage.setItem(storageKey('ts'), Date.now().toString());
+  } catch(e) {}
+}
+
+function loadData() {
+  try {
+    events  = JSON.parse(localStorage.getItem(storageKey('events'))  || '{}');
+    todos   = JSON.parse(localStorage.getItem(storageKey('todos'))   || '[]');
+    notes   = JSON.parse(localStorage.getItem(storageKey('notes'))   || '[]');
+    surveys = JSON.parse(localStorage.getItem(storageKey('surveys')) || '[]');
+  } catch(e) {
+    events = {}; todos = []; notes = []; surveys = [];
+  }
+}
+
+function startSync() {
+  // Poll localStorage every 3 seconds (simulates real-time sync for same device / different tabs)
+  syncTimer = setInterval(() => {
+    const ts = parseInt(localStorage.getItem(storageKey('ts')) || '0');
+    if (ts > (window._lastSync || 0)) {
+      window._lastSync = ts;
+      loadData();
+      renderAll();
+    }
+  }, 3000);
+}
+
+// ============================================================
+// ROOM ENTRY
+// ============================================================
+function generateId(len = 6) {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  return Array.from({length: len}, () => chars[Math.floor(Math.random()*chars.length)]).join('');
+}
+
+function createRoom() {
+  const name = document.getElementById('username-input').value.trim();
+  if (!name) { showToast('⚠️ 名前を入力してください'); return; }
+  currentUser = name;
+  roomId = generateId(6);
+  initApp();
+}
+
+function joinRoom() {
+  const name = document.getElementById('username-input').value.trim();
+  const id   = document.getElementById('join-room-input').value.trim().toUpperCase();
+  if (!name) { showToast('⚠️ 名前を入力してください'); return; }
+  if (id.length < 4) { showToast('⚠️ ルームIDを入力してください'); return; }
+  currentUser = name;
+  roomId = id;
+  initApp();
+  showToast(`✅ ルーム ${roomId} に参加しました！`);
+}
+
+function initApp() {
+  document.getElementById('room-entry').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('room-id-display').textContent = roomId;
+  document.getElementById('modal-room-id').textContent = roomId;
+
+  const now = new Date();
+  calYear = now.getFullYear();
+  calMonth = now.getMonth();
+
+  loadData();
+  renderAll();
+  startSync();
+  window._lastSync = Date.now();
+
+  // Check URL for room ID
+  const url = new URL(location.href);
+  url.searchParams.set('room', roomId);
+  history.replaceState(null, '', url.toString());
+}
+
+// Handle URL room join on page load
+window.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(location.search);
+  if (params.has('room')) {
+    document.getElementById('join-room-input').value = params.get('room');
+    showToast('💡 ルームIDが自動入力されました。名前を入力して参加してください。');
+  }
+});
+
+// ============================================================
+// TABS
+// ============================================================
+function switchTab(name, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('panel-' + name).classList.add('active');
+}
+
+function switchSurveyTab(name, el) {
+  document.querySelectorAll('.survey-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  ['vote','create','results'].forEach(n => {
+    document.getElementById('survey-' + n).style.display = n === name ? '' : 'none';
+  });
+  if (name === 'results') renderSurveyResults();
+}
+
+// ============================================================
+// RENDER ALL
+// ============================================================
+function renderAll() {
+  renderCalendar();
+  renderTodos();
+  renderNotes();
+  renderSurveyVote();
+}
+
+// ============================================================
+// CALENDAR
+// ============================================================
+const MONTHS_JP = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+const DAYS_JP   = ['日','月','火','水','木','金','土'];
+
+function changeMonth(d) { calMonth += d; if (calMonth > 11) { calMonth = 0; calYear++; } if (calMonth < 0) { calMonth = 11; calYear--; } renderCalendar(); }
+
+function renderCalendar() {
+  document.getElementById('cal-title').textContent = `${calYear}年 ${MONTHS_JP[calMonth]}`;
+  const grid = document.getElementById('cal-grid');
+  grid.innerHTML = DAYS_JP.map(d => `<div class="cal-day-header">${d}</div>`).join('');
+
+  const first = new Date(calYear, calMonth, 1).getDay();
+  const days  = new Date(calYear, calMonth + 1, 0).getDate();
+  const today = new Date();
+
+  // Prev month padding
+  const prevDays = new Date(calYear, calMonth, 0).getDate();
+  for (let i = first - 1; i >= 0; i--) {
+    grid.insertAdjacentHTML('beforeend', `<div class="cal-cell other-month">${prevDays - i}</div>`);
+  }
+
+  for (let d = 1; d <= days; d++) {
+    const dateStr = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday = today.getFullYear() === calYear && today.getMonth() === calMonth && today.getDate() === d;
+    const hasEv = events[dateStr] && events[dateStr].length > 0;
+    const isSel = selectedDate === dateStr;
+    grid.insertAdjacentHTML('beforeend',
+      `<div class="cal-cell${isToday?' today':''}${hasEv?' has-event':''}${isSel?' selected':''}" onclick="selectDate('${dateStr}')">${d}</div>`
+    );
+  }
+
+  // Fill remaining
+  const total = first + days;
+  const rem = total % 7 === 0 ? 0 : 7 - (total % 7);
+  for (let i = 1; i <= rem; i++) {
+    grid.insertAdjacentHTML('beforeend', `<div class="cal-cell other-month">${i}</div>`);
+  }
+
+  renderEventsList();
+}
+
+function selectDate(dateStr) {
+  selectedDate = dateStr;
+  const [y, m, d] = dateStr.split('-');
+  document.getElementById('event-form').style.display = '';
+  document.getElementById('event-form-date').textContent = `${y}年${parseInt(m)}月${parseInt(d)}日`;
+  renderCalendar();
+}
+
+function addEvent() {
+  const name = document.getElementById('event-name').value.trim();
+  if (!name || !selectedDate) return;
+  if (!events[selectedDate]) events[selectedDate] = [];
+  events[selectedDate].push({
+    id: Date.now(),
+    name,
+    time: document.getElementById('event-time').value,
+    author: currentUser
+  });
+  document.getElementById('event-name').value = '';
+  document.getElementById('event-time').value = '';
+  saveData();
+  renderCalendar();
+  showToast(`📅 イベントを追加しました`);
+}
+
+function deleteEvent(dateStr, id) {
+  events[dateStr] = (events[dateStr] || []).filter(e => e.id !== id);
+  saveData();
+  renderCalendar();
+}
+
+function renderEventsList() {
+  const el = document.getElementById('events-list');
+  const allEvents = [];
+  Object.entries(events).forEach(([date, list]) => {
+    list.forEach(ev => allEvents.push({...ev, date}));
+  });
+  allEvents.sort((a,b) => a.date.localeCompare(b.date));
+
+  if (!allEvents.length) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div style="font-weight:700;margin-bottom:0.75rem;color:var(--text-dim);font-size:0.8rem;letter-spacing:0.05em;text-transform:uppercase;">すべてのイベント</div>` +
+    allEvents.map(ev => {
+      const [y,m,d] = ev.date.split('-');
+      return `<div class="event-item">
+        <div class="event-info">
+          <div class="event-name">${esc(ev.name)}</div>
+          <div class="event-meta">${y}年${parseInt(m)}月${parseInt(d)}日${ev.time ? ' ' + ev.time : ''} · ${esc(ev.author)}</div>
+        </div>
+        <button class="btn-delete" onclick="deleteEvent('${ev.date}',${ev.id})">✕</button>
+      </div>`;
+    }).join('');
+}
+
+// ============================================================
+// TODO
+// ============================================================
+function addTodo() {
+  const text = document.getElementById('todo-text').value.trim();
+  if (!text) return;
+  todos.push({
+    id: Date.now(),
+    text,
+    priority: document.getElementById('todo-priority').value,
+    done: false,
+    author: currentUser,
+    ts: Date.now()
+  });
+  document.getElementById('todo-text').value = '';
+  saveData();
+  renderTodos();
+  showToast('✅ タスクを追加しました');
+}
+
+function toggleTodo(id) {
+  const t = todos.find(t => t.id === id);
+  if (t) { t.done = !t.done; saveData(); renderTodos(); }
+}
+
+function deleteTodo(id) {
+  todos = todos.filter(t => t.id !== id);
+  saveData();
+  renderTodos();
+}
+
+function renderTodos() {
+  const el = document.getElementById('todo-list');
+  if (!todos.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">✅</div>タスクがありません。追加してみましょう！</div>';
+    return;
+  }
+  const sorted = [...todos].sort((a,b) => {
+    const prio = {urgent:0,normal:1,low:2};
+    return (a.done ? 1 : 0) - (b.done ? 1 : 0) || prio[a.priority] - prio[b.priority] || b.ts - a.ts;
+  });
+  el.innerHTML = sorted.map(t => {
+    const tagClass = t.priority === 'urgent' ? 'urgent' : t.priority === 'low' ? '' : 'normal';
+    const tagLabel = t.priority === 'urgent' ? '緊急' : t.priority === 'low' ? '低' : '通常';
+    return `<div class="todo-item${t.done?' done':''}">
+      <div class="todo-checkbox" onclick="toggleTodo(${t.id})">${t.done ? '✓' : ''}</div>
+      <div class="todo-text">${esc(t.text)}</div>
+      <span class="todo-tag ${tagClass}">${tagLabel}</span>
+      <span class="todo-author">${esc(t.author)}</span>
+      <button class="btn-delete" onclick="deleteTodo(${t.id})">✕</button>
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// NOTES
+// ============================================================
+function addNote() {
+  const title = document.getElementById('note-title-input').value.trim();
+  if (!title) return;
+  notes.unshift({
+    id: Date.now(),
+    title,
+    content: '',
+    author: currentUser,
+    ts: Date.now()
+  });
+  document.getElementById('note-title-input').value = '';
+  saveData();
+  renderNotes();
+  showToast('📝 メモを追加しました');
+}
+
+function saveNote(id) {
+  const note = notes.find(n => n.id === id);
+  if (!note) return;
+  note.content = document.getElementById(`note-content-${id}`).value;
+  note.ts = Date.now();
+  saveData();
+  showToast('💾 保存しました');
+}
+
+function deleteNote(id) {
+  notes = notes.filter(n => n.id !== id);
+  saveData();
+  renderNotes();
+}
+
+function toggleNote(id) {
+  const card = document.getElementById(`note-card-${id}`);
+  card.classList.toggle('open');
+}
+
+function renderNotes() {
+  const el = document.getElementById('notes-list');
+  if (!notes.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">📝</div>メモがありません。追加してみましょう！</div>';
+    return;
+  }
+  el.innerHTML = notes.map(n => {
+    const d = new Date(n.ts);
+    const dateStr = `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;
+    return `<div class="note-card" id="note-card-${n.id}">
+      <div class="note-header" onclick="toggleNote(${n.id})">
+        <span class="note-arrow">▶</span>
+        <div class="note-title-area">
+          <div class="note-card-title">${esc(n.title)}</div>
+          <div class="note-card-meta">${esc(n.author)} · ${dateStr}${n.content ? ' · ' + n.content.substring(0,30).replace(/\n/g,' ') + (n.content.length > 30 ? '…' : '') : ''}</div>
+        </div>
+        <button class="btn-delete" onclick="event.stopPropagation();deleteNote(${n.id})">✕</button>
+      </div>
+      <div class="note-body">
+        <textarea class="note-content" id="note-content-${n.id}" placeholder="ここにメモを書いてください...">${esc(n.content)}</textarea>
+        <div class="note-actions">
+          <button class="btn-save" onclick="saveNote(${n.id})">💾 保存</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// SURVEY
+// ============================================================
+let builderQuestions = [];
+
+function addBuilderQuestion() {
+  builderQuestions.push({ text: '', type: 'radio', options: ['',''] });
+  renderBuilder();
+}
+
+function renderBuilder() {
+  const el = document.getElementById('builder-questions');
+  if (!builderQuestions.length) {
+    el.innerHTML = '';
+    return;
+  }
+  el.innerHTML = builderQuestions.map((q, qi) => `
+    <div class="builder-q-row" id="bq-${qi}">
+      <div class="builder-q-top">
+        <span style="background:var(--accent3);color:white;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;flex-shrink:0;margin-top:0.1rem;">${qi+1}</span>
+        <input type="text" class="form-input" style="flex:1;" placeholder="質問を入力..." value="${esc(q.text)}" oninput="builderQuestions[${qi}].text=this.value">
+        <select class="select-input" onchange="builderQuestions[${qi}].type=this.value;renderBuilder()">
+          <option value="radio" ${q.type==='radio'?'selected':''}>単一選択</option>
+          <option value="checkbox" ${q.type==='checkbox'?'selected':''}>複数選択</option>
+          <option value="text" ${q.type==='text'?'selected':''}>テキスト回答</option>
+        </select>
+        <button class="btn-delete" onclick="builderQuestions.splice(${qi},1);renderBuilder()">✕</button>
+      </div>
+      ${q.type !== 'text' ? `<div class="builder-options">
+        ${q.options.map((opt,oi) => `
+          <div class="builder-option-row">
+            <div style="width:14px;height:14px;border:2px solid var(--border);border-radius:${q.type==='radio'?'50%':'3px'};flex-shrink:0;"></div>
+            <input type="text" class="builder-option-input" placeholder="選択肢 ${oi+1}" value="${esc(opt)}" oninput="builderQuestions[${qi}].options[${oi}]=this.value">
+            <button class="btn-remove-opt" onclick="builderQuestions[${qi}].options.splice(${oi},1);renderBuilder()" ${q.options.length<=2?'disabled':''}>✕</button>
+          </div>
+        `).join('')}
+        <button class="btn-add-opt" onclick="builderQuestions[${qi}].options.push('');renderBuilder()">＋ 選択肢を追加</button>
+      </div>` : '<div style="margin-top:0.5rem;font-size:0.8rem;color:var(--text-dim);">📝 自由回答欄が表示されます</div>'}
+    </div>
+  `).join('');
+}
+
+function publishSurvey() {
+  const title = document.getElementById('survey-title-input').value.trim();
+  if (!title) { showToast('⚠️ タイトルを入力してください'); return; }
+  if (!builderQuestions.length) { showToast('⚠️ 質問を追加してください'); return; }
+  for (const q of builderQuestions) {
+    if (!q.text.trim()) { showToast('⚠️ すべての質問テキストを入力してください'); return; }
+    if (q.type !== 'text' && q.options.some(o => !o.trim())) { showToast('⚠️ すべての選択肢を入力してください'); return; }
+  }
+  surveys.push({
+    id: Date.now(),
+    title,
+    author: currentUser,
+    questions: JSON.parse(JSON.stringify(builderQuestions)),
+    votes: []
+  });
+  builderQuestions = [];
+  document.getElementById('survey-title-input').value = '';
+  renderBuilder();
+  saveData();
+  renderSurveyVote();
+  showToast('✦ アンケートを公開しました！');
+  // Switch to vote tab
+  document.querySelectorAll('.survey-tab').forEach((t,i) => t.classList.toggle('active', i===0));
+  ['vote','create','results'].forEach(n => document.getElementById('survey-'+n).style.display = n==='vote'?'':'none');
+}
+
+function renderSurveyVote() {
+  const el = document.getElementById('survey-questions-list');
+  const emptyEl = document.getElementById('survey-empty');
+  const submitEl = document.getElementById('survey-submit-area');
+
+  if (!surveys.length) {
+    emptyEl.style.display = '';
+    el.innerHTML = '';
+    submitEl.style.display = 'none';
+    return;
+  }
+
+  emptyEl.style.display = 'none';
+  submitEl.style.display = '';
+
+  const survey = surveys[surveys.length - 1];
+  activeSurveyId = survey.id;
+
+  el.innerHTML = `<div style="font-weight:700;margin-bottom:1.5rem;font-size:1.1rem;">${esc(survey.title)}<span style="color:var(--text-dim);font-size:0.8rem;margin-left:0.75rem;">by ${esc(survey.author)}</span></div>` +
+    survey.questions.map((q, qi) => `
+      <div class="vote-q">
+        <div class="vote-q-text">Q${qi+1}. ${esc(q.text)}</div>
+        ${q.type === 'text' ?
+          `<textarea class="form-input" id="vote-${qi}" placeholder="回答を入力..." style="width:100%;min-height:60px;resize:vertical;"></textarea>` :
+          q.options.map((opt, oi) => `
+            <label class="vote-option">
+              <input type="${q.type==='radio'?'radio':'checkbox'}" name="vote-q-${qi}" value="${esc(opt)}" id="vote-${qi}-${oi}">
+              ${esc(opt)}
+            </label>
+          `).join('')
+        }
+      </div>
+    `).join('');
+}
+
+function submitVote() {
+  const survey = surveys.find(s => s.id === activeSurveyId);
+  if (!survey) return;
+
+  const answers = [];
+  for (let qi = 0; qi < survey.questions.length; qi++) {
+    const q = survey.questions[qi];
+    if (q.type === 'text') {
+      const val = document.getElementById(`vote-${qi}`)?.value.trim() || '';
+      answers.push({ qi, answer: val });
+    } else if (q.type === 'radio') {
+      const checked = document.querySelector(`input[name="vote-q-${qi}"]:checked`);
+      answers.push({ qi, answer: checked ? checked.value : '' });
+    } else {
+      const checked = [...document.querySelectorAll(`input[name="vote-q-${qi}"]:checked`)].map(el => el.value);
+      answers.push({ qi, answer: checked });
+    }
+  }
+
+  // Check answered
+  for (const a of answers) {
+    if (!a.answer || (Array.isArray(a.answer) && !a.answer.length)) {
+      showToast('⚠️ すべての質問に回答してください'); return;
+    }
+  }
+
+  // Remove previous vote by same user
+  survey.votes = survey.votes.filter(v => v.author !== currentUser);
+  survey.votes.push({ author: currentUser, answers, ts: Date.now() });
+  saveData();
+  showToast(`✦ 回答を送信しました！ (${survey.votes.length}人が回答)`);
+  renderSurveyResults();
+}
+
+function renderSurveyResults() {
+  const el = document.getElementById('results-content');
+  if (!surveys.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">📈</div>アンケートがありません。</div>';
+    return;
+  }
+
+  const survey = surveys[surveys.length - 1];
+  if (!survey.votes.length) {
+    el.innerHTML = `<div style="margin-bottom:1rem;font-weight:700;">${esc(survey.title)}</div><div class="empty" style="padding:2rem;"><div class="empty-icon">📊</div>まだ回答がありません。</div>`;
+    return;
+  }
+
+  const totalVotes = survey.votes.length;
+  let html = `<div style="margin-bottom:1.5rem;"><div style="font-weight:700;font-size:1.1rem;">${esc(survey.title)}</div><div style="color:var(--text-dim);font-size:0.85rem;margin-top:0.3rem;">${totalVotes}人が回答</div></div>`;
+
+  survey.questions.forEach((q, qi) => {
+    html += `<div class="vote-q"><div class="vote-q-text">Q${qi+1}. ${esc(q.text)}</div>`;
+
+    if (q.type === 'text') {
+      html += survey.votes.map(v => {
+        const a = v.answers.find(a => a.qi === qi);
+        return `<div style="background:var(--surface2);border-radius:8px;padding:0.6rem 0.8rem;margin-bottom:0.4rem;font-size:0.9rem;"><span style="color:var(--text-dim);font-size:0.75rem;">${esc(v.author)}:</span> ${esc(a?.answer||'')}</div>`;
+      }).join('');
+    } else {
+      const counts = {};
+      q.options.forEach(opt => { counts[opt] = 0; });
+      survey.votes.forEach(v => {
+        const a = v.answers.find(a => a.qi === qi);
+        if (!a) return;
+        const ans = Array.isArray(a.answer) ? a.answer : [a.answer];
+        ans.forEach(val => { if (counts[val] !== undefined) counts[val]++; });
+      });
+
+      q.options.forEach(opt => {
+        const pct = totalVotes > 0 ? Math.round((counts[opt] / totalVotes) * 100) : 0;
+        html += `<div class="result-bar-wrap">
+          <div class="result-label"><span>${esc(opt)}</span><span>${counts[opt]}票 (${pct}%)</span></div>
+          <div class="result-bar-bg"><div class="result-bar-fill" style="width:${pct}%"></div></div>
+        </div>`;
+      });
+    }
+
+    html += '</div>';
+  });
+
+  el.innerHTML = html;
+}
+
+// ============================================================
+// SHARE MODAL
+// ============================================================
+function openShareModal() {
+  const url = `${location.origin}${location.pathname}?room=${roomId}`;
+  document.getElementById('share-url-display').textContent = url;
+  document.getElementById('share-modal').style.display = 'flex';
+}
+
+function closeShareModal() {
+  document.getElementById('share-modal').style.display = 'none';
+}
+
+function copyShareUrl() {
+  const url = `${location.origin}${location.pathname}?room=${roomId}`;
+  navigator.clipboard.writeText(url).then(() => {
+    showToast('📋 URLをコピーしました！友人に送ってください。');
+    closeShareModal();
+  }).catch(() => {
+    showToast('URLをコピーできませんでした。手動でコピーしてください。');
+  });
+}
+
+// ============================================================
+// UTILS
+// ============================================================
+function showToast(msg) {
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = msg;
+  document.body.appendChild(toast);
+  setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateY(10px)'; toast.style.transition = 'all 0.3s'; setTimeout(() => toast.remove(), 300); }, 3000);
+}
+
+function esc(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Enter key shortcuts
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    const active = document.activeElement;
+    if (active.id === 'username-input' || active.id === 'join-room-input') {
+      if (document.getElementById('join-room-input').value.trim()) joinRoom(); else createRoom();
+    } else if (active.id === 'event-name') addEvent();
+    else if (active.id === 'todo-text') addTodo();
+    else if (active.id === 'note-title-input') addNote();
+  }
+});
+</script>
+</body>
+</html>
